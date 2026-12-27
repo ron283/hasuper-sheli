@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>הסופר שלי</title>
+<script>/* ספירה אנונימית: הטלפון יודע לבד אם הוא חדש או חוזר, ושולח רק מונים. בלי מזהה ובלי פרטים */
+(function(){var G='super',U='https://kiri-slash.pages.dev/api/hit',K='rs_cnt',L=location,W=window,s={},busy=0,src='web',os='pc';
+W.RS={play:function(){},ev:function(){}};
+try{if(/[?&]mine\b/.test(L.search)){localStorage.setItem('rs_off','1');alert('המכשיר הזה לא ייספר')}
+if(!/\.(workers|pages)\.dev$/.test(L.hostname)||localStorage.getItem('rs_off')||navigator.webdriver)return;
+s=JSON.parse(localStorage.getItem(K)||'null');if(!s){s=localStorage.getItem('super-shabtai-1')===null?{}:{f:0};localStorage.setItem(K,JSON.stringify(s))}
+if(document.referrer.indexOf('android-app://')===0)sessionStorage.setItem('rs_src','app');
+src=sessionStorage.getItem('rs_src')||(W.matchMedia&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches?'home':'web')}catch(e){return}
+if(/Android/i.test(navigator.userAgent))os='and';else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)os='ios';
+function day(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function save(){try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}}
+function add(k){s.q=s.q||{};s.q[k]=(s.q[k]||0)+1;save()}
+function flush(){if(!s.q||!navigator.onLine)return;var b=JSON.stringify({g:G,q:s.q}),ok=false;try{ok=navigator.sendBeacon(U,b)}catch(e){}if(ok){delete s.q;save()}}
+W.RS.play=function(){add('runs');var t=day();if(s.l===t||busy)return;var q={p:1};q['s_'+src]=1;q['o_'+os]=1;
+if(s.f===undefined)q.new=1;if(s.f>0&&t-s.f===1)q.ret1=1;
+busy=1;fetch(U,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({g:G,q:q})}).then(function(){busy=0;if(s.f===undefined)s.f=t;s.l=t;save()},function(){busy=0})};
+W.RS.ev=add;
+document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});addEventListener('pagehide',flush)})();
+</script>
 <meta name="description" content="משחק ניהול סופרמרקט בעברית: מתחילים ממכולת, ממלאים מדפים, מגייסים צוות ובונים רשת בכל הארץ. חינם, ישר מהדפדפן.">
 <meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="הסופר שלי"><meta property="og:title" content="הסופר שלי"><meta property="og:description" content="משחק ניהול סופרמרקט בעברית: מתחילים ממכולת, ממלאים מדפים, מגייסים צוות ובונים רשת בכל הארץ. חינם, ישר מהדפדפן.">
 <meta property="og:url" content="https://hasuper-sheli.pages.dev/"><meta property="og:image" content="https://hasuper-sheli.pages.dev/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -443,7 +462,7 @@ function resetWorld(){hdTidy();layout();castD();clampCam?.();cust=[];spills=[];f
  boss={x:AIS,y:72,ph:0,dir:1,s:'boss',j:0,boss:1};crew=S.staff.filter(w=>!w.off).map((w,i)=>({x:w.role==='ware'?110+i*9:80+(i%14)*13,y:w.role==='ware'?-236:72,j:rnd(-14,14),s:sprW(w),w,ph:0,dir:1}));
  let r=0;for(const c of crew){if(c.w.role==='cash'){while(r<regs.length&&regs[r].auto)r++;if(r<regs.length){regs[r].w=c;c.reg=r++}}}}
 const cmul=()=>(mg('mkt')?1.25:1)*(1+Math.min(1,CAMP.reduce((a,c)=>a+(S.camp[c.id]?c.k:0),0)))*(S.pol.club?1.15:1)*(1+(S.pk[4]?.08:0)+(S.pk[5]?.06:0)+env()*.002)*(S.pol.hours?1.22:1)*sty().c*rivM()*(1+(guOn()?.m||0))*(bf()?.c||1)*(1+medals()*.01)*(hol()?[1.08,1.18,1.3][hol().p]:1)*(1+pmN()*.012),has=r=>crew.some(p=>p.w.role===r);
-function startDay(p=0){if(!p)PD={};if(inWare())toStore();if(!S.goal)newGoal();holStart();if(!p)save();if(!AC)try{AC=new(self.AudioContext||self.webkitAudioContext)()}catch(e){}
+function startDay(p=0){if(!p)PD={};if(inWare())toStore();if(!S.goal)newGoal();holStart();if(!p){save();window.RS&&RS.play()}if(!AC)try{AC=new(self.AudioContext||self.webkitAudioContext)()}catch(e){}
  T={rev:0,cogs:0,buy:0,spoil:0,theft:0,served:0,lost:0,miss:0,bonus:0,rep0:S.rep,other:0,del:0,dln:0,maxS:0,vip:0,rush:0,hot:0,rs:0,rt:0,next:S.day<2?26:14,ev:null,ds:DEP.map(()=>[0,0,0,0]),dl:0};resetWorld();DL=DAY+stg()*10+(S.pol.hours?20:0)+(bf()?20:0);
  left=Math.round(CUST[S.lv]*(.62+S.rep*.13)*ev().m*(wd()===5?1.4:1)*cmul()*Math.min(1,.55+nOpen(S)*.13));T.total=left;if(p){left=Math.max(3,Math.round(left*(1-p)))}T.dl=up('del')?Math.min([0,6,12,20][up('del')],Math.round(CUST[S.lv]*.2*S.rep/3.5)+2):0;clock=p*DL;spawnT=p?2:5;if(p>.62)T.rs=3;mode='day';{const o=RG.map((_,i)=>i).filter(i=>i!==S.lastRg).sort(()=>R()-.5).slice(0,S.day<2?0:S.day%3?1:2);T.rg=o.map((i,k)=>[i,DL*(.12+.42*k+R()*.1)]);T.rg=T.rg.filter(q=>q[1]>clock);if(!p)S.lastRg=o[0]??-1}
  // שני לקוחות כבר בדלת, כדי שהיום יתחיל מיד
@@ -991,7 +1010,7 @@ async function boot(h){let s=null,k=0,dy=null,pg=null;try{pg=JSON.parse(localSto
  const ts=S.ts;if(!dy)save();S.ts=ts;size();cam.x=210;cam.y=324;clampCam();ro.observe($('stage'));resetWorld();if(dy)try{daySet(dy)}catch(e){mode='pre';resetWorld()}else if(S.rl?.T)mode='report';paint(document);ui();$('ld').style.opacity=0;setTimeout(()=>$('ld').remove(),450);after=()=>{if(mode==='report'){try{report(S.rl)}catch(e){ACT.morning()}return}if(pgLoad(pg))return ui();
   if(mode==='day')open('ממשיכים מאיפה שעצרת',()=>`<p style="font-size:18px">${T.served?`היום כבר שירתת ${T.served===1?'לקוח אחד':T.served+' לקוחות'} ופדית ${nis(T.rev+T.bonus)}.`:'היום רק התחיל.'} החנות מחכה לך בדיוק כמו שהשארת אותה.</p>${btn('close','ממשיכים','go w')}`,1)};
  if(!(had&&welcome())){const f=after;after=null;f()}
- requestAnimationFrame(loop);document.fonts?.ready.then(()=>{shc={};FNT++;bgK=''});}
+ if(mode==='day'&&window.RS)RS.play();requestAnimationFrame(loop);document.fonts?.ready.then(()=>{shc={};FNT++;bgK=''});}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({save:lastSave,day:mode==='day'?dayPack():null}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 </script>
