@@ -6,7 +6,7 @@
 <title>הסופר שלי</title>
 <script>/* ספירה אנונימית: הטלפון יודע לבד אם הוא חדש או חוזר, ושולח רק מונים. בלי מזהה ובלי פרטים */
 (function(){var G='super',U='https://kiri-slash.pages.dev/api/hit',K='rs_cnt',L=location,W=window,s={},busy=0,src='web',os='pc';
-W.RS={play:function(){},ev:function(){}};
+W.RS={play:function(){},ev:function(){},seen:function(){}};
 try{if(/[?&]mine\b/.test(L.search)){localStorage.setItem('rs_off','1');alert('המכשיר הזה לא ייספר')}
 if(!/\.(workers|pages)\.dev$/.test(L.hostname)||localStorage.getItem('rs_off')||navigator.webdriver)return;
 s=JSON.parse(localStorage.getItem(K)||'null');if(!s){s=localStorage.getItem('super-shabtai-1')===null?{}:{f:0};localStorage.setItem(K,JSON.stringify(s))}
@@ -17,7 +17,8 @@ function day(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.get
 function save(){try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}}
 function add(k){s.q=s.q||{};s.q[k]=(s.q[k]||0)+1;save()}
 function flush(){if(!s.q||!navigator.onLine)return;var b=JSON.stringify({g:G,q:s.q}),ok=false;try{ok=navigator.sendBeacon(U,b)}catch(e){}if(ok){delete s.q;save()}}
-W.RS.play=function(){add('runs');var t=day();if(s.l===t||busy)return;var q={p:1};q['s_'+src]=1;q['o_'+os]=1;
+W.RS.play=function(){add('runs');W.RS.seen()};
+W.RS.seen=function(){var t=day();if(s.l===t||busy)return;var q={p:1};q['s_'+src]=1;q['o_'+os]=1;
 if(s.f===undefined)q.new=1;if(s.f>0&&t-s.f===1)q.ret1=1;
 busy=1;fetch(U,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({g:G,q:q})}).then(function(){busy=0;if(s.f===undefined)s.f=t;s.l=t;save()},function(){busy=0})};
 W.RS.ev=add;
@@ -1010,7 +1011,7 @@ async function boot(h){let s=null,k=0,dy=null,pg=null;try{pg=JSON.parse(localSto
  const ts=S.ts;if(!dy)save();S.ts=ts;size();cam.x=210;cam.y=324;clampCam();ro.observe($('stage'));resetWorld();if(dy)try{daySet(dy)}catch(e){mode='pre';resetWorld()}else if(S.rl?.T)mode='report';paint(document);ui();$('ld').style.opacity=0;setTimeout(()=>$('ld').remove(),450);after=()=>{if(mode==='report'){try{report(S.rl)}catch(e){ACT.morning()}return}if(pgLoad(pg))return ui();
   if(mode==='day')open('ממשיכים מאיפה שעצרת',()=>`<p style="font-size:18px">${T.served?`היום כבר שירתת ${T.served===1?'לקוח אחד':T.served+' לקוחות'} ופדית ${nis(T.rev+T.bonus)}.`:'היום רק התחיל.'} החנות מחכה לך בדיוק כמו שהשארת אותה.</p>${btn('close','ממשיכים','go w')}`,1)};
  if(!(had&&welcome())){const f=after;after=null;f()}
- if(mode==='day'&&window.RS)RS.play();requestAnimationFrame(loop);document.fonts?.ready.then(()=>{shc={};FNT++;bgK=''});}
+ window.RS&&RS.seen();requestAnimationFrame(loop);document.fonts?.ready.then(()=>{shc={};FNT++;bgK=''});}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({save:lastSave,day:mode==='day'?dayPack():null}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 </script>
