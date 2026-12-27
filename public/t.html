@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>בדיקת ספירה</title>
+<body style="font:18px/1.6 system-ui;padding:20px;max-width:520px;margin:auto"><h1 style="font-size:24px">בדיקת ספירה</h1><div id="o">בודק...</div>
+<script>
+(async()=>{const L=[],p=(a,b)=>{L.push('<p><b>'+a+':</b> '+b+'</p>');document.getElementById('o').innerHTML=L.join('')};
+let s=null,off=null,sv=null;try{s=JSON.parse(localStorage.getItem('rs_cnt')||'null');off=localStorage.getItem('rs_off');sv=localStorage.getItem('super-shabtai-1')}catch(e){p('זיכרון','חסום')}
+p('המכשיר מסומן "לא לספור"',off?'כן':'לא');p('שיחקו כאן',sv?'כן':'לא');
+p('ספירה אחרונה שנשלחה',s&&s.l?new Date(s.l*864e5).toLocaleDateString('he-IL'):'אף פעם');p('דפדפן אוטומטי',navigator.webdriver?'כן':'לא');
+try{const r=await fetch('https://kiri-slash.pages.dev/api/hit',{method:'POST',body:JSON.stringify({g:'super',q:{t:1}})});p('תשובת השרת',r.status+' '+(await r.text()).replace(/[<>&]/g,''))}catch(e){p('תשובת השרת','נחסם: '+String(e.message).replace(/[<>&]/g,''))}
+})()</script></body></html>
