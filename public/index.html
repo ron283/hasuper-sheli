@@ -2072,10 +2072,9 @@ const n=document.createElement('b');n.textContent=S.fac.name||'מותג הבית
 <style>.facpin{position:absolute;z-index:3;transform:translate(-50%,-50%);width:58px;height:58px;padding:0;border-radius:50%;background:#fff;border:4px solid #c8202f;font-size:28px;box-shadow:0 4px 10px #0006}
 .facpin b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#c8202f;color:#fff;border-radius:8px;padding:1px 8px;font-size:13px}</style>
 <script>
-/* "מה עכשיו" נעלם אחרי 4 שניות כשהחנות פתוחה */
-{const seen=new Set();let until=0;setInterval(()=>{const b=$('now');if(!b)return;if(mode!=='day'){seen.clear();until=0;b.classList.remove('gone');return}
-const k=b.dataset.a||'';if(!seen.has(k)){seen.add(k);until=Date.now()+4000}b.classList.toggle('gone',Date.now()>until)},300)}
+/* "מה עכשיו" מוצג רק כשהחנות סגורה */
+setInterval(()=>{$('now')?.classList.toggle('gone',mode==='day')},100);
 </script>
-<style>#now.gone{display:none}</style>
+<style>#now.gone{display:none!important}</style>
 </body>
 </html>
