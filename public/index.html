@@ -1513,7 +1513,7 @@ async function boot(h){let s=null,k=0,dy=null,pg=null;try{pg=JSON.parse(localSto
  try{s=JSON.parse(h?.save||localStorage.getItem(KEY));mute=!!localStorage.getItem(KEY+'m')}catch(e){}
  if(dy)s=dy.S;const had=s?.v===1;if(had)adopt(s);else{S=fresh();S.ws=wsNew();newCands();S.next=rollEv();newGoal()}theme();layout();
  size();const A=[()=>world(),()=>castD(),()=>load1('ware'+(stg()?1:0)),...SPR.map(n=>()=>load(n))];await Promise.all(A.map(f=>Promise.resolve(f()).then(()=>{$('lb').firstChild.style.width=++k/A.length*100+'%'})));
- const ts=S.ts;if(!dy)save();S.ts=ts;size();cam.x=210;cam.y=HY();clampCam();ro.observe($('stage'));resetWorld();if(dy)try{daySet(dy)}catch(e){mode='pre';resetWorld()}else if(S.rl?.T)mode='report';paint(document);ui();$('ld').style.opacity=0;setTimeout(()=>$('ld').remove(),450);after=()=>{if(mode==='report'){try{report(S.rl)}catch(e){ACT.morning()}return}if(pgLoad(pg))return ui();
+ const ts=S.ts;if(!dy)save();S.ts=ts;size();cam.x=210;cam.y=HY();clampCam();ro.observe($('stage'));resetWorld();if(dy)try{daySet(dy)}catch(e){mode='pre';resetWorld()}else if(S.rl?.T)mode='report';paint(document);ui();$('ld').style.opacity=0;setTimeout(()=>$('ld').remove(),450);after=()=>{if(!had&&!h?.save&&!dy){S.d.forEach((d,i)=>{if(d.on)d.sh=Math.max(d.sh,Math.ceil(need(i)))});S.tutHi=1;startDay();addEventListener('pointerdown',()=>AC?.resume(),{once:true});return ui()}if(mode==='report'){try{report(S.rl)}catch(e){ACT.morning()}return}if(pgLoad(pg))return ui();
   if(mode==='day')open('ממשיכים מאיפה שעצרת',()=>`<p style="font-size:18px">${T.served?`היום כבר שירתת ${T.served===1?'לקוח אחד':T.served+' לקוחות'} ופדית ${nis(T.rev+T.bonus)}.`:'היום רק התחיל.'} החנות מחכה לך בדיוק כמו שהשארת אותה.</p>${btn('close','ממשיכים','go w')}`,1)};
  if(!(had&&welcome())){const f=after;after=null;f()}
  window.RS&&RS.seen();requestAnimationFrame(loop);document.fonts?.ready.then(()=>{shc={};FNT++;bgK=''});}
@@ -1746,7 +1746,7 @@ function morningTick(){const busy=panel||mv_||ed||$('news')||['lgc','fac'].some(
 /* הדרכה ליום הראשון: צעד אחד בכל פעם, לפי מה שהשחקן עושה בפועל */
 function tutStep(){const shop=panel&&$('sb').querySelector('[data-a="auto:1"]'),low=lowN().length;
  if(!S.tutHi)return['ברוך הבא! אני שבתאי. נפתח יחד את הסופר הראשון שלך.','',1];
- if(mode==='day')return S.tutDay?null:['החנות פתוחה! כשיש תור, לחץ על הקופה כדי לשרת את הלקוחות.','',2];
+ if(mode==='day')return S.tutDay?null:['זה הסופר שלך! כשיש תור, לחץ על הקופה. בוא נגדיל אותו.','',2];
  if(mode!=='pre')return null;
  if(low&&shop)return['לחץ "מלא הכול" כדי לקנות את מה שחסר.','#sb [data-a="auto:1"]'];
  if(panel)return['מצוין. עכשיו סגור את החלון.','#x'];
