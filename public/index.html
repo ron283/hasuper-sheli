@@ -1755,12 +1755,24 @@ function tutStep(){const n=S.tg||0,low=lowN().length,srv=(typeof T!=='undefined'
   S.tut=1;save();return null}
 function gbBuild(t){const role=t==='reg'?'cash':'stock';let k=S.cand.findIndex(w=>w.role===role);if(k<0){newCands();k=S.cand.findIndex(w=>w.role===role)}
   const w=S.cand.splice(k,1)[0];S.staff.push(w);const c={x:80+crew.length*13,y:72,j:0,s:sprW(w),w,ph:0,dir:1};crew.push(c);
-  if(t==='reg'){S.regs++;regFix();const r=regs[S.regs-1];if(r&&!r.w){r.w=c;c.reg=r.i}}else{const d=S.d[3];d.on=true;d.sh=Math.ceil(need(3));d.wh=20;shc={};bgK='';layout();world()}
-  S.gb=1;save();sfx.win();banner(t==='reg'?'קופה חדשה נבנתה!':'מחלקה חדשה נבנתה!',w.n+' התחיל לעבוד');$('gbx').remove()}
-function gbTick(){if(!S||S.gb||S.day>1||mode!=='day'||panel||$('gbx')||!T||T.served<2)return;const d=document.createElement('div');d.id='gbx';
+  if(t==='reg'){S.regs++;regFix();const r=regs.find(q=>q.w===c)||regs[S.regs-1];if(r){r.w=c;c.reg=r.i}}else{const d=S.d[3];d.on=true;d.sh=Math.ceil(need(3));d.wh=20;shc={};bgK='';layout();world()}
+  S.gb=(S.gb||0)+1;save();sfx.win();banner(t==='reg'?'קופה חדשה נבנתה!':'מחלקה חדשה נבנתה!',w.n+' התחיל לעבוד');$('gbx').remove()}
+function gbTick(){hookTick();if(!S||S.day>1||mode!=='day'||panel||$('gbx')||$('intro')||!T||(S.gb||0)>1||T.served<[2,5][S.gb||0]||(S.regs>1&&S.d[3].on))return;const d=document.createElement('div');d.id='gbx';
   d.style.cssText='position:fixed;left:14px;right:14px;top:30%;z-index:60;background:#fff8ea;border:4px solid #c8202f;border-radius:18px;padding:14px;text-align:center';
-  d.innerHTML='<h2 style="margin:0 0 10px">בונים! מה תבחר? (בחינם)</h2><button class="go w" data-g="reg">קופה + קופאי</button>'+(S.d[3].on?'':'<button class="go w" data-g="dep" style="margin-top:8px">'+DEP[3].n+' + סדרן</button>');
+  d.innerHTML='<h2 style="margin:0 0 10px">בונים! מה תבחר? (בחינם)</h2>'+(S.regs>1?'':'<button class="go w" data-g="reg">קופה + קופאי</button>')+(S.d[3].on?'':'<button class="go w" data-g="dep" style="margin-top:8px">'+DEP[3].n+' + סדרן</button>');
   d.onclick=e=>{const b=e.target.closest('[data-g]');if(b)gbBuild(b.dataset.g)};document.body.append(d)}
+function card2(id,html){const d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;inset:0;z-index:70;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML='<div style="background:#fff8ea;border:4px solid #c8202f;border-radius:18px;padding:18px;text-align:center;font-size:19px">'+html+'</div>';d.onclick=e=>{if(e.target.closest('button'))d.remove()};document.body.append(d)}
+function hookTick(){if(!S)return;let b=$('nextb');const first=S.day===1&&mode==='day'&&T;
+  if(first&&!S.intro&&!T.served&&!panel){S.intro=1;save();card2('intro','<h2>מחר נפתח מולך מתחרה!</h2><p>יש לך יום אחד להפוך את המכולת לסופר.</p><button class="go w">יוצאים לדרך</button>')}
+  if(S.intro&&S.day===2&&!S.won){S.won=1;save();card2('won','<h2>ניצחת את היום הראשון!</h2><p style="font-size:34px;margin:6px">⭐⭐⭐</p><p>🔒 בהמשך: מחלקות חדשות, סניפים ורשת משלך.</p><button class="go w">ממשיכים</button>')}
+  if(!first){b?.remove();return}
+  const n=T.served,goal=[2,5,10].find(g=>g>n);
+  if(n>=10&&!S.bus){S.bus=1;save();for(let i=0;i<6;i++){spawn();const c=cust.at(-1);if(c.k==='thief'){c.k='reg';c.s=pick(cuD())}c.sp=90}banner('הגיע אוטובוס!','גל של קונים');sfx.win()}
+  if(!goal){b?.remove();return}
+  if(!b){b=document.createElement('div');b.id='nextb';b.style.cssText='position:fixed;top:112px;left:10px;right:10px;z-index:20;background:#fff8ea;border:3px solid #ffd034;border-radius:12px;padding:5px;text-align:center;font-weight:bold;pointer-events:none';document.body.append(b)}
+  const t='עוד '+(goal-n)+' לקוחות '+(goal<10?'לבנייה הבאה':'לאוטובוס הקונים'),h=t+'<div style="height:8px;background:#ddd;border-radius:4px"><div style="height:8px;border-radius:4px;background:#2a9d4a;width:'+Math.round(n/goal*100)+'%"></div></div>';
+  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
 setInterval(()=>{try{gbTick()}catch(e){console.warn(e)}},300);
 function tutTick(){if(!S)return;if(S.tut===undefined)S.tut=S.day===1&&S.lv===1?0:1;let d=$('tut');const q=S.tut?null:tutStep();
   document.querySelectorAll('.tuthi').forEach(e=>e.classList.remove('tuthi'));document.body.classList.toggle('intut',!S.tut&&S.day===1);
