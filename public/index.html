@@ -2059,6 +2059,13 @@ body #pre #op{min-height:58px;margin-top:9px;border-radius:16px;font-size:25px;b
 (function () {
   var ua = navigator.userAgent;
   if (!/FBAN|FBAV|Instagram/.test(ua) || !/Android/.test(ua)) return;
+  setTimeout(function () {
+    try {
+      if (sessionStorage.getItem('triedChrome')) return;
+      sessionStorage.setItem('triedChrome', '1');
+    } catch (e) { return; }
+    location.href = 'intent://hasuper-sheli.pages.dev/#Intent;scheme=https;package=com.android.chrome;end';
+  }, 300);
   var box = document.createElement('div');
   box.dir = 'rtl';
   box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;align-items:center;background:#ffd02f;font-weight:bold';
