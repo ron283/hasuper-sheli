@@ -1744,22 +1744,21 @@ function morningTick(){const busy=panel||mv_||ed||$('news')||['lgc','fac'].some(
  const k=Object.keys(OFFER).find(k=>OFFER[k].has()&&!S.got[k]);if(k){S.got[k]=1;save();return firstStep(k)}
  if(S.day<2)return;autoRun();if(S.mornDay!==dayId()){S.mornDay=dayId();save();open('בוקר טוב, שבתאי',PG.morn)}}
 /* הדרכה ליום הראשון: צעד אחד בכל פעם, לפי מה שהשחקן עושה בפועל */
-function tutStep(){const shop=panel&&$('sb').querySelector('[data-a="auto:1"]'),low=lowN().length;
- if(!S.tutHi)return['ברוך הבא! אני שבתאי. נפתח יחד את הסופר הראשון שלך.','',1];
- if(mode==='day')return S.tutDay?null:['זה הסופר שלך! כשיש תור, לחץ על הקופה. בוא נגדיל אותו.','',2];
- if(mode!=='pre')return null;
- if(low&&shop)return['לחץ "מלא הכול" כדי לקנות את מה שחסר.','#sb [data-a="auto:1"]'];
- if(panel)return['מצוין. עכשיו סגור את החלון.','#x'];
- if(low)return['המדפים חסרים. לחץ על "סחורה".','#n-stock'];
- return['הכול מוכן. לחץ "פותחים את הסופר".','#op']}
-function tutTick(){if(!S)return;if(S.tut===undefined)S.tut=S.day===1&&S.lv===1?0:1;let d=$('tut');const q=S.tut||S.day>1?null:tutStep();
- document.querySelectorAll('.tuthi').forEach(e=>e.classList.remove('tuthi'));document.body.classList.toggle('intut',!S.tut&&S.day===1);
- if(S.day>1&&!S.tut){S.tut=1;save()}
- if(!q){d?.remove();return}
- if(!d){d=document.createElement('div');d.id='tut';document.body.append(d);d.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='skip')S.tut=1;else if(b.dataset.t==='1')S.tutHi=1;else S.tutDay=1;save();tutTick()}}
- const h=`<p>${q[0]}</p><div>${q[2]?`<button class="go" data-t="${q[2]}">${q[2]===1?'יאללה':'הבנתי'}</button>`:''}<button data-t="skip">דלג על ההדרכה</button></div>`;
- if(d.dataset.h!==h){d.dataset.h=h;d.innerHTML=h}if(q[1])document.querySelector(q[1])?.classList.add('tuthi')}
-document.head.insertAdjacentHTML('beforeend','<style>#tut{position:fixed;left:10px;right:10px;top:68px;z-index:25;background:#fff8ea;border:4px solid #c8202f;border-radius:18px;padding:8px 12px;box-shadow:0 6px 16px #0008;text-align:center}#tut p{margin:2px 0 6px;font-size:17px}#tut button{margin:0 4px;min-height:36px;font-size:14px}.intut #now{display:none}.tuthi{outline:5px solid #c8202f!important;outline-offset:2px;animation:tp .8s infinite alternate!important}@keyframes tp{to{outline-color:#ffd034}}</style>');
+function tutStep(){const n=S.tg||0,low=lowN().length,srv=(typeof T!=='undefined'&&T&&T.served)||0,go=()=>{S.tg=n+1;save();return null},
+  fill=panel&&$('sb').querySelector('[data-a="auto:1"]'),open=mode==='pre'&&!panel;
+  if(n===0)return srv>=1||S.day>1?go():['זה הסופר שלך! כשיש תור, לחץ על הקופה ושרת את הלקוח הראשון.',''];
+  if(n===1)return srv>=3||S.day>1?go():['כל הכבוד, הרווחת! שרת עוד שני לקוחות.',''];
+  if(n===2){if(S.tgLow&&!low)return go();if(!low)return open?['לחץ "פותחים את הסופר".','#op']:null;if(!S.tgLow){S.tgLow=1;save()}
+    return fill?['לחץ "מלא הכול" כדי לקנות את מה שחסר.','#sb [data-a="auto:1"]']:['מוצרים נגמרים! לחץ על "סחורה".','#n-stock']}
+  if(n===3)return S.staff.length||S.regs>1||S.d.filter(d=>d.on).length>3?go():['עכשיו משדרגים! העסק עובד ב"עובדים", או פתח ב"תפריט" ואז "שדרוגים" קופה או מחלקה חדשה (כשיש מספיק כסף).','#n-staff'];
+  if(n===4){if(S.day>1)return go();return open?['לחץ "פותחים את הסופר".','#op']:['עכשיו השג את יעד היום וקבל פרס!','#gl']}
+  S.tut=1;save();return null}
+function tutTick(){if(!S)return;if(S.tut===undefined)S.tut=S.day===1&&S.lv===1?0:1;let d=$('tut');const q=S.tut?null:tutStep();
+  document.querySelectorAll('.tuthi').forEach(e=>e.classList.remove('tuthi'));document.body.classList.toggle('intut',!S.tut&&S.day===1);
+  if(!q){d?.remove();return}
+  if(!d){d=document.createElement('div');d.id='tut';document.body.append(d);d.onclick=e=>{if(!e.target.closest('[data-t]'))return;S.tut=1;save();tutTick()}}
+  const h=`<p>${q[0]}</p><div><button data-t="skip">דלג על ההדרכה</button></div>`;
+  if(d.dataset.h!==h){d.dataset.h=h;d.innerHTML=h}if(q[1])document.querySelector(q[1])?.classList.add('tuthi')} document.head.insertAdjacentHTML('beforeend','<style>#tut{position:fixed;left:10px;right:10px;top:68px;z-index:25;background:#fff8ea;border:4px solid #c8202f;border-radius:18px;padding:8px 12px;box-shadow:0 6px 16px #0008;text-align:center}#tut p{margin:2px 0 6px;font-size:17px}#tut button{margin:0 4px;min-height:36px;font-size:14px}.intut #now{display:none}.tuthi{outline:5px solid #c8202f!important;outline-offset:2px;animation:tp .8s infinite alternate!important}@keyframes tp{to{outline-color:#ffd034}}</style>');
 setInterval(()=>{try{tutTick()}catch(e){console.warn(e)}},300);
 let nowT=0;const hud0=hud;hud=function(){hud0();if(!S||Date.now()-nowT<700)return;nowT=Date.now();try{let b=$('now');if(!b){b=document.createElement('button');b.id='now';$('stage').append(b);b.onclick=()=>{(S.nowX=S.nowX||{})[b.dataset.x]=1;b.hidden=true;save();act(b.dataset.a)}}const[a,t]=nextTask();b.dataset.a=a;const k=a+'|'+t;b.dataset.x=k+'|'+S.lv+(/stock/.test(a)?'|'+dayId():'');if(b.dataset.k!==k){b.dataset.k=k;const ic=/stock|auto/.test(a)?'📦':/staff|bonus/.test(a)?'👥':/shop/.test(a)?'🔨':a==='gls'?'⭐':'👉';b.innerHTML=`<img src="g/hero.webp" alt=""><span><small>${ic} מה עכשיו?</small><b>${t}</b></span><em>${/stock/.test(a)?'למלא!':'קדימה!'}</em>`;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}b.hidden=!!ed||!!(S.nowX||{})[b.dataset.x];morningTick()}catch(e){console.warn(e)}};
 document.head.insertAdjacentHTML('beforeend','<style>.mcard{background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:10px}.mcard b,.mcard small{display:block}.mcard div{display:flex;gap:8px;margin-top:8px}.mcard button{flex:1}#now[hidden]{display:none!important}#now{position:absolute;top:6px;left:8px;right:8px;z-index:4;background:#fff8ea;border:3px solid #ffd034;box-shadow:0 3px 8px #0006;font-size:16px}#now small{color:#8f1220}#tip{margin-top:52px}#sb .mnav button{position:relative;opacity:.65}#sb .mnav button.on{opacity:1;outline:3px solid #17324d}.mnav i{position:absolute;top:-3px;left:-3px;width:13px;height:13px;border-radius:9px;background:#e5283c;border:2px solid #fff}.soon{background:#fff8;border-radius:12px;padding:8px 12px;font-size:14px}#news{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}#news>div{background:#fff8ea;border-radius:22px;padding:14px;width:100%;max-width:420px;max-height:90%;overflow:auto;text-align:center}#news section{background:#fff;border-radius:14px;padding:8px;margin:8px 0}#news b,#news small{display:block}#news .go{width:100%}.mnav{display:flex;flex-wrap:wrap;gap:6px}#sb .mnav button{flex:1 0 30%;font-size:14px;border-radius:14px}#sb .mhd{margin:18px 0 8px;padding:8px 14px;border-radius:14px;color:#17324d;font-size:20px;scroll-margin-top:8px}#sb .fc strong{font-size:14px;color:#8f1220}</style>');
